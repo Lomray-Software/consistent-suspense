@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import packedArchive from './helpers/packed-archive.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const temporary = mkdtempSync(path.join(tmpdir(), 'consistent-suspense-package-'));
@@ -37,7 +38,7 @@ try {
 
   run([npmCli, 'pkg', 'delete', 'scripts.prepare'], lib);
 
-  const [packed] = JSON.parse(
+  const packed = packedArchive(
     run([npmCli, 'pack', '--ignore-scripts', '--json', '--pack-destination', temporary], lib, true),
   );
   const archive = path.join(temporary, packed.filename);
